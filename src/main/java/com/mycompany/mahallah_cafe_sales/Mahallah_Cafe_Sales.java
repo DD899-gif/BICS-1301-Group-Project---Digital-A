@@ -23,6 +23,8 @@ public class Mahallah_Cafe_Sales {
         System.out.println("8. Exit");
         System.out.println();
         
+        hello
+        
         System.out.print("Choose: ");
         choose = input.nextInt();
         
