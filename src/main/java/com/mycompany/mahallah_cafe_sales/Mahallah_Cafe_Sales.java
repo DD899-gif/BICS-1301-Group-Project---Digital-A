@@ -11,7 +11,6 @@ public class Mahallah_Cafe_Sales {
         int choose = 0;
         
         do{
-        System.out.println("Test");
         System.out.println("==== MAHALLAH CAFE SALES ====");
         System.out.println();
         System.out.println("1. Display Menu");
