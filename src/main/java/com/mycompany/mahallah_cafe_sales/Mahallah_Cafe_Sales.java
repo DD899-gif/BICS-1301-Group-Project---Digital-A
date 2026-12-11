@@ -27,6 +27,11 @@ public class Mahallah_Cafe_Sales {
         System.out.print("Choose: ");
         choose = input.nextInt();
         
+        switch (choose){
+            case 1:break;
+            case 8: break;
+            default : System.out.println("Invalid input"); break;
+        }
         }while(choose != 8);
     }
 }
