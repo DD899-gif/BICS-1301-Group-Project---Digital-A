@@ -23,6 +23,56 @@ public class Mahallah_Cafe_Sales {
         System.out.println("-------------------------------------------------------------------------------------------\n\n");
     }
     
+    public static void RecordSales(int[] menuID, String[] name, double[] price, int[] sold, double[] total, int size, Scanner input){
+        
+        int targetId;
+        int targetIndex = -1;
+        int quantity;
+        double salesAmount;
+        int i;
+        
+        System.out.print("Enter Item ID: ");
+        targetId = input.nextInt();
+        
+        //Search for the item in menu
+        for(i = 0; i < size; i++){
+            if(menuID[i] == targetId){
+                targetIndex = i;
+                break;
+            }
+        }
+        
+        //Check if item exists in menu
+        if(targetIndex == -1){
+            System.out.println("Sorry! Item ID not found in Menu.\n");
+            return;
+        }
+        
+        //Display item information
+        System.out.println("Item Name: " + name[targetIndex]);
+        System.out.printf("Price: RM %.2f%n", price[targetIndex]);
+        
+        //Ask for quantity
+        do{
+            System.out.print("Enter Quantity: ");
+            quantity = input.nextInt();
+            
+            if(quantity <= 0){
+                System.out.println("Invalid input. Please try again.");
+            }
+        }while(quantity <= 0);
+        
+        //Calculate sales
+        salesAmount = price[targetIndex] * quantity;
+        
+        //Update sales records
+        sold[targetIndex] += quantity;
+        total[targetIndex] += salesAmount;
+        
+        System.out.println("Sales recorded successfully!");
+        System.out.printf("Total Amount: RM %.2f%n%n", salesAmount);
+    }
+    
     public static void AddItem(int[] menuID,String[] name,double[] price,int[] sold,double[] total,int size,Scanner input){
         int newID=0;
         String newName;
@@ -167,7 +217,7 @@ public class Mahallah_Cafe_Sales {
         
             switch (choose){
                 case 1: displayMenu(menuID, name, price, sold, total, size); break;
-                case 2: break;
+                case 2: RecordSales(menuID, name, price, sold, total, size, input); break;
                 case 3: AddItem(menuID, name, price, sold, total, size, input); size++; break;
                 case 5: size = DeleteItem(menuID, name, price, sold, total, size, input); break;
                 case 4: UpdatePrice(menuID, price, size, input); break;
