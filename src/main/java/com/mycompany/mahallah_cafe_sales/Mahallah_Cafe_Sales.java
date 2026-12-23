@@ -1,37 +1,319 @@
-
 package com.mycompany.mahallah_cafe_sales;
 
 import java.util.Scanner;
+import java.util.Arrays;
 
 public class Mahallah_Cafe_Sales {
-
+    
+    static final int MAX_TRANSACTIONS = 1000;
+    
+    //Transaction history (kept even if the item is later deleted or repriced)
+    static int[] transID = new int[MAX_TRANSACTIONS];
+    static String[] transName = new String[MAX_TRANSACTIONS];
+    static double[] transPrice = new double[MAX_TRANSACTIONS];
+    static int[] transQty = new int[MAX_TRANSACTIONS];
+    static double[] transAmount = new double[MAX_TRANSACTIONS];
+    static int transCount = 0;
+    
+    public static boolean isFull(){
+        return transCount == MAX_TRANSACTIONS;
+    }
+    
+    public static void addTransaction(int id,String itemName,double itemPrice,int quantity,double amount){
+        transID[transCount] = id;
+        transName[transCount] = itemName;
+        transPrice[transCount] = itemPrice;
+        transQty[transCount] = quantity;
+        transAmount[transCount] = amount;
+        transCount++;
+    }
+    
+    public static void ShowTransactions(){
+        if(transCount == 0){
+            System.out.println("No transactions recorded yet.\n");
+            return;
+        }
+        
+        String line = "-----------------------------------------------------------------------------------";
+        System.out.println(line);
+        System.out.printf("| %-5s| %-8s| %-20s| %-12s| %-10s| %-15s|%n","No.","ID","NAME","PRICE (RM)","Quantity","Amount (RM)");
+        System.out.println(line);
+        for(int i = 0; i < transCount; i++){
+            System.out.printf("| %-5d| %-8d| %-20s| %-12.2f| %-10d| %-15.2f|%n",i+1,transID[i],transName[i],transPrice[i],transQty[i],transAmount[i]);
+        }
+        System.out.println(line + "\n");
+    }
+    
+    public static void SummaryReport(String[] name,int[] sold,double[] total,int size,int openingQty,double openingRevenue){
+        int sessionQty = 0;
+        double sessionRevenue = 0;
+        
+        for(int i = 0; i < transCount; i++){
+            sessionQty += transQty[i];
+            sessionRevenue += transAmount[i];
+        }
+        
+        System.out.println("========== SUMMARY REPORT ==========");
+        System.out.println("Items on menu          : " + size);
+        System.out.println("Transactions recorded  : " + transCount);
+        System.out.println("Quantity sold (session): " + sessionQty);
+        System.out.printf("Revenue (session)      : RM %.2f%n", sessionRevenue);
+        System.out.println("Overall quantity sold  : " + (openingQty + sessionQty));
+        System.out.printf("Overall revenue        : RM %.2f%n", openingRevenue + sessionRevenue);
+        
+        //Find best sellers among items currently on the menu
+        int topQty = 0;
+        int topRevenue = 0;
+        for(int i = 1; i < size; i++){
+            if(sold[i] > sold[topQty])
+                topQty = i;
+            if(total[i] > total[topRevenue])
+                topRevenue = i;
+        }
+        
+        if(size > 0 && sold[topQty] > 0){
+            System.out.println("Best seller (quantity) : " + name[topQty] + " (" + sold[topQty] + " sold)");
+            System.out.printf("Top earner (revenue)   : %s (RM %.2f)%n", name[topRevenue], total[topRevenue]);
+        }
+        System.out.println("====================================\n");
+    }
+    
+    public static void displayOption(){
+        System.out.println("==== MAHALLAH CAFE SALES ====\n");
+        System.out.println("1. Display Menu\n2. Record Sales\n3. Add New Item\n4. Update Price\n5. Delete Item\n6. Show Transactions\n7. Summary Report\n8. Exit");
+    }
+    
+    public static void displayMenu(int[] menuID,String[] name,double[] price,int[] sold,double[] total,int size){
+        int i;
+        System.out.println("-------------------------------------------------------------------------------------------");
+        System.out.printf("| %-10s| %-20s| %-20s| %-15s| %-15s|%n","ID","NAME","PRICE (RM)","Quantity Sold","Total (RM)");
+        System.out.println("-------------------------------------------------------------------------------------------");
+        for (i=0;i<size;i++)
+        {
+            System.out.printf("| %-10d| %-20s| %-20.2f| %-15d| %-15.2f|%n",menuID[i],name[i],price[i],sold[i],total[i]);
+        }
+        System.out.println("-------------------------------------------------------------------------------------------\n\n");
+    }
+    
+    public static void RecordSales(int[] menuID, String[] name, double[] price, int[] sold, double[] total, int size, Scanner input){
+        
+        int targetId;
+        int targetIndex = -1;
+        int quantity;
+        double salesAmount;
+        int i;
+        
+        if(isFull()){
+            System.out.println("Transaction list is full.\n");
+            return;
+        }
+        
+        System.out.print("Enter Item ID: ");
+        targetId = input.nextInt();
+        
+        //Search for the item in menu
+        for(i = 0; i < size; i++){
+            if(menuID[i] == targetId){
+                targetIndex = i;
+                break;
+            }
+        }
+        
+        //Check if item exists in menu
+        if(targetIndex == -1){
+            System.out.println("Sorry! Item ID not found in Menu.\n");
+            return;
+        }
+        
+        //Display item information
+        System.out.println("Item Name: " + name[targetIndex]);
+        System.out.printf("Price: RM %.2f%n", price[targetIndex]);
+        
+        //Ask for quantity
+        do{
+            System.out.print("Enter Quantity: ");
+            quantity = input.nextInt();
+            
+            if(quantity <= 0){
+                System.out.println("Invalid input. Please try again.");
+            }
+        }while(quantity <= 0);
+        
+        //Calculate sales
+        salesAmount = price[targetIndex] * quantity;
+        
+        //Update sales records
+        sold[targetIndex] += quantity;
+        total[targetIndex] += salesAmount;
+        
+        //Save the transaction
+        addTransaction(menuID[targetIndex], name[targetIndex], price[targetIndex], quantity, salesAmount);
+        
+        System.out.println("Sales recorded successfully!");
+        System.out.printf("Total Amount: RM %.2f%n%n", salesAmount);
+    }
+    
+    public static void AddItem(int[] menuID,String[] name,double[] price,int[] sold,double[] total,int size,Scanner input){
+        int newID=0;
+        String newName;
+        double newPrice;
+        boolean check=false;
+        int j=size-1;
+        int i;
+        
+        while (check==false){
+            System.out.print("Enter ID: ");
+            newID = input.nextInt();
+            if (size>0){
+                for(i=0;i<size;i++){
+                    if(menuID[i]==newID){
+                        System.out.print("ID has been taken. Try another ID\n");
+                        break;
+                    }
+                    if (i==j)
+                        check=true;
+                }
+            }
+            else
+                check=true;
+        }
+        menuID[size]= newID;
+        System.out.print("Enter Item Name: ");
+        input.nextLine();
+        newName = input.nextLine();
+        name[size]=newName;
+        System.out.print("Enter Item Price: ");
+        newPrice = input.nextDouble();
+        price[size]=newPrice;
+        
+        sold[size]=0;
+        total[size]=0;
+        
+        System.out.println("Adding success\n");
+        
+    }
+    
+    public static void UpdatePrice(int[] menuID,double[] price,int size,Scanner input){
+        int i;
+        int j=size-1;
+        int targetId;
+        int targetIndex=0;
+        double newPrice;
+        boolean check = false;
+        while (check==false){
+            System.out.print("Enter Item ID you want to update its price: ");
+            targetId = input.nextInt();
+            for (i=0;i<size;i++){
+                if (menuID[i]==targetId){
+                    targetIndex=i;
+                    check=true;
+                    break;
+                }
+                if(i==j){
+                    System.out.println("Id not found. Try another one.");
+                }
+            }
+        }
+        do{
+            System.out.print("Enter new price: ");
+            newPrice = input.nextDouble();
+            if (newPrice<0)
+                System.out.println("Invalid input. Please try again");
+            else
+                price[targetIndex]=newPrice;
+        }while(newPrice<0);
+    }
+    
+    public static int DeleteItem(int[] menuID, String[] name, double[] price, int[] sold, double[] total, int size, Scanner input){
+        
+        int targetId;
+        int targetIndex = -1;
+        int i;
+        
+        System.out.print("Enter Item ID to delete from Menu: ");
+        targetId = input.nextInt();
+        
+        //Find the item
+        for(i = 0; i < size; i++){
+            if(menuID[i] == targetId){
+                targetIndex = i;
+                break;
+            }
+        }
+        
+        //Check if item exists
+        if(targetIndex == -1){
+            System.out.println("Sorry! Item ID not found in Menu.\n");
+            return size;
+        }
+        
+        //Shift all elements to the left
+        for(i = targetIndex; i < size - 1; i++){
+            menuID[i] = menuID[i + 1];
+            name[i] = name[i + 1];
+            price[i] = price[i + 1];
+            sold[i] = sold[i + 1];
+            total[i] = total[i + 1];
+        }
+        
+        //Clear last element in array
+        menuID[size - 1] = 0;
+        name[size - 1] = null;
+        price[size - 1] = 0;
+        sold[size - 1] = 0;
+        total[size - 1] = 0;
+        
+        size--;
+        
+        System.out.println("Item deleted successfully!\n");
+        
+        return size;
+    }
+    
     public static void main(String[] args) {
         
         Scanner input = new Scanner(System.in);
         int choose = 0;
+        int[] menuID = {101,102,103,104,105,106,107,201,202,203};
+        String[] name = {"Fried Rice","Chicken Rice","Nasi Lemak","Roti Canai","Fried Noodles","Spaghetti","Chicken Chop","Tea","Coffee","Orange Juice"};
+        double[] price = {5,7,3,1.5,3,6,8,1.5,2,3};
+        int[] sold = {10,5,7,15,3,8,12,18,13,8};
+        double[] total = {50,35,21,22.5,9,48,96,27,26,24};
+        
+        int size = menuID.length;
+        
+        //Sales made before this session, so deleting an item does not reduce overall figures
+        int openingQty = 0;
+        double openingRevenue = 0;
+        for(int i = 0; i < size; i++){
+            openingQty += sold[i];
+            openingRevenue += total[i];
+        }
+        
+        menuID = Arrays.copyOf(menuID,100);
+        name = Arrays.copyOf(name,100);
+        price = Arrays.copyOf(price,100);
+        sold = Arrays.copyOf(sold,100);
+        total = Arrays.copyOf(total,100);
         
         do{
-        System.out.println("Test");
-        System.out.println("==== MAHALLAH CAFE SALES ====");
-        System.out.println();
-        System.out.println("1. Display Menu");
-        System.out.println("2. Record Sales");
-        System.out.println("3. Add New Item");
-        System.out.println("4. Update Item");
-        System.out.println("5. Delete Item");
-        System.out.println("6. Show Transactions");
-        System.out.println("7. Summary Report");
-        System.out.println("8. Exit");
-        System.out.println();
+            displayOption();
+            System.out.println();
         
-        System.out.print("Choose: ");
-        choose = input.nextInt();
+            System.out.print("Choose: ");
+            choose = input.nextInt();
         
-        switch (choose){
-            case 1:break;
-            case 8: break;
-            default : System.out.println("Invalid input"); break;
-        }
+            switch (choose){
+                case 1: displayMenu(menuID, name, price, sold, total, size); break;
+                case 2: RecordSales(menuID, name, price, sold, total, size, input); break;
+                case 3: AddItem(menuID, name, price, sold, total, size, input); size++; break;
+                case 4: UpdatePrice(menuID, price, size, input); break;
+                case 5: size = DeleteItem(menuID, name, price, sold, total, size, input); break;
+                case 6: ShowTransactions(); break;
+                case 7: SummaryReport(name, sold, total, size, openingQty, openingRevenue); break;
+                case 8: break;
+                default : System.out.println("Invalid input"); break;
+            }
         }while(choose != 8);
     }
 }
