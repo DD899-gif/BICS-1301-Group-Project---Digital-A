@@ -1,10 +1,82 @@
-
 package com.mycompany.mahallah_cafe_sales;
 
 import java.util.Scanner;
 import java.util.Arrays;
 
 public class Mahallah_Cafe_Sales {
+    
+    static final int MAX_TRANSACTIONS = 1000;
+    
+    //Transaction history (kept even if the item is later deleted or repriced)
+    static int[] transID = new int[MAX_TRANSACTIONS];
+    static String[] transName = new String[MAX_TRANSACTIONS];
+    static double[] transPrice = new double[MAX_TRANSACTIONS];
+    static int[] transQty = new int[MAX_TRANSACTIONS];
+    static double[] transAmount = new double[MAX_TRANSACTIONS];
+    static int transCount = 0;
+    
+    public static boolean isFull(){
+        return transCount == MAX_TRANSACTIONS;
+    }
+    
+    public static void addTransaction(int id,String itemName,double itemPrice,int quantity,double amount){
+        transID[transCount] = id;
+        transName[transCount] = itemName;
+        transPrice[transCount] = itemPrice;
+        transQty[transCount] = quantity;
+        transAmount[transCount] = amount;
+        transCount++;
+    }
+    
+    public static void ShowTransactions(){
+        if(transCount == 0){
+            System.out.println("No transactions recorded yet.\n");
+            return;
+        }
+        
+        String line = "-----------------------------------------------------------------------------------";
+        System.out.println(line);
+        System.out.printf("| %-5s| %-8s| %-20s| %-12s| %-10s| %-15s|%n","No.","ID","NAME","PRICE (RM)","Quantity","Amount (RM)");
+        System.out.println(line);
+        for(int i = 0; i < transCount; i++){
+            System.out.printf("| %-5d| %-8d| %-20s| %-12.2f| %-10d| %-15.2f|%n",i+1,transID[i],transName[i],transPrice[i],transQty[i],transAmount[i]);
+        }
+        System.out.println(line + "\n");
+    }
+    
+    public static void SummaryReport(String[] name,int[] sold,double[] total,int size,int openingQty,double openingRevenue){
+        int sessionQty = 0;
+        double sessionRevenue = 0;
+        
+        for(int i = 0; i < transCount; i++){
+            sessionQty += transQty[i];
+            sessionRevenue += transAmount[i];
+        }
+        
+        System.out.println("========== SUMMARY REPORT ==========");
+        System.out.println("Items on menu          : " + size);
+        System.out.println("Transactions recorded  : " + transCount);
+        System.out.println("Quantity sold (session): " + sessionQty);
+        System.out.printf("Revenue (session)      : RM %.2f%n", sessionRevenue);
+        System.out.println("Overall quantity sold  : " + (openingQty + sessionQty));
+        System.out.printf("Overall revenue        : RM %.2f%n", openingRevenue + sessionRevenue);
+        
+        //Find best sellers among items currently on the menu
+        int topQty = 0;
+        int topRevenue = 0;
+        for(int i = 1; i < size; i++){
+            if(sold[i] > sold[topQty])
+                topQty = i;
+            if(total[i] > total[topRevenue])
+                topRevenue = i;
+        }
+        
+        if(size > 0 && sold[topQty] > 0){
+            System.out.println("Best seller (quantity) : " + name[topQty] + " (" + sold[topQty] + " sold)");
+            System.out.printf("Top earner (revenue)   : %s (RM %.2f)%n", name[topRevenue], total[topRevenue]);
+        }
+        System.out.println("====================================\n");
+    }
     
     public static void displayOption(){
         System.out.println("==== MAHALLAH CAFE SALES ====\n");
@@ -30,6 +102,11 @@ public class Mahallah_Cafe_Sales {
         int quantity;
         double salesAmount;
         int i;
+        
+        if(isFull()){
+            System.out.println("Transaction list is full.\n");
+            return;
+        }
         
         System.out.print("Enter Item ID: ");
         targetId = input.nextInt();
@@ -68,6 +145,9 @@ public class Mahallah_Cafe_Sales {
         //Update sales records
         sold[targetIndex] += quantity;
         total[targetIndex] += salesAmount;
+        
+        //Save the transaction
+        addTransaction(menuID[targetIndex], name[targetIndex], price[targetIndex], quantity, salesAmount);
         
         System.out.println("Sales recorded successfully!");
         System.out.printf("Total Amount: RM %.2f%n%n", salesAmount);
@@ -202,6 +282,14 @@ public class Mahallah_Cafe_Sales {
         
         int size = menuID.length;
         
+        //Sales made before this session, so deleting an item does not reduce overall figures
+        int openingQty = 0;
+        double openingRevenue = 0;
+        for(int i = 0; i < size; i++){
+            openingQty += sold[i];
+            openingRevenue += total[i];
+        }
+        
         menuID = Arrays.copyOf(menuID,100);
         name = Arrays.copyOf(name,100);
         price = Arrays.copyOf(price,100);
@@ -219,8 +307,10 @@ public class Mahallah_Cafe_Sales {
                 case 1: displayMenu(menuID, name, price, sold, total, size); break;
                 case 2: RecordSales(menuID, name, price, sold, total, size, input); break;
                 case 3: AddItem(menuID, name, price, sold, total, size, input); size++; break;
-                case 5: size = DeleteItem(menuID, name, price, sold, total, size, input); break;
                 case 4: UpdatePrice(menuID, price, size, input); break;
+                case 5: size = DeleteItem(menuID, name, price, sold, total, size, input); break;
+                case 6: ShowTransactions(); break;
+                case 7: SummaryReport(name, sold, total, size, openingQty, openingRevenue); break;
                 case 8: break;
                 default : System.out.println("Invalid input"); break;
             }
