@@ -31,11 +31,11 @@ public class Mahallah_Cafe_Sales {
     
     public static void ShowTransactions(){
         if(transCount == 0){
-            System.out.println("No transactions recorded yet.\n");
+            System.out.println("\nNo transactions recorded yet.\n");
             return;
         }
         
-        String line = "-----------------------------------------------------------------------------------";
+        String line = "\n-----------------------------------------------------------------------------------";
         System.out.println(line);
         System.out.printf("| %-5s| %-8s| %-20s| %-12s| %-10s| %-15s|%n","No.","ID","NAME","PRICE (RM)","Quantity","Amount (RM)");
         System.out.println(line);
@@ -54,13 +54,16 @@ public class Mahallah_Cafe_Sales {
             sessionRevenue += transAmount[i];
         }
         
-        System.out.println("========== SUMMARY REPORT ==========");
+        System.out.println("\n========================================");
+        System.out.println("             SUMMARY REPORT");
+        System.out.println("========================================");
         System.out.println("Items on menu          : " + size);
         System.out.println("Transactions recorded  : " + transCount);
         System.out.println("Quantity sold (session): " + sessionQty);
         System.out.printf("Revenue (session)      : RM %.2f%n", sessionRevenue);
         System.out.println("Overall quantity sold  : " + (openingQty + sessionQty));
         System.out.printf("Overall revenue        : RM %.2f%n", openingRevenue + sessionRevenue);
+        System.out.println("----------------------------------------");
         
         //Find best sellers among items currently on the menu
         int topQty = 0;
@@ -95,20 +98,29 @@ public class Mahallah_Cafe_Sales {
     }
     
     public static void displayOption(){
-        System.out.println("==== MAHALLAH CAFE SALES ====\n");
+        System.out.println("\n==================================");
+        System.out.println("       MAHALLAH CAFE SALES");
+        System.out.println("==================================");
         System.out.println("1. Display Menu\n2. Record Sales\n3. Add New Item\n4. Update Price\n5. Delete Item\n6. Show Transactions\n7. Summary Report\n8. Exit");
+        System.out.println("==================================");
     }
     
     public static void displayMenu(int[] menuID,String[] name,double[] price,int[] sold,double[] total,int size){
         int i;
-        System.out.println("-------------------------------------------------------------------------------------------");
-        System.out.printf("| %-10s| %-20s| %-20s| %-15s| %-15s|%n","ID","NAME","PRICE (RM)","Quantity Sold","Total (RM)");
-        System.out.println("-------------------------------------------------------------------------------------------");
-        for (i=0;i<size;i++)
-        {
-            System.out.printf("| %-10d| %-20s| %-20.2f| %-15d| %-15.2f|%n",menuID[i],name[i],price[i],sold[i],total[i]);
-        }
-        System.out.println("-------------------------------------------------------------------------------------------\n\n");
+        
+            System.out.println("\n==========================================================================================");
+    System.out.println("                                     CAFE MENU");
+    System.out.println("==========================================================================================");
+
+    System.out.printf("| %-8s | %-20s | %12s | %12s | %15s |%n", "ID", "ITEM NAME", "PRICE (RM)", "QTY SOLD", "TOTAL (RM)");
+
+    System.out.println("------------------------------------------------------------------------------------------");
+
+    for (i = 0; i < size; i++) {
+        System.out.printf("| %-8d | %-20s | %12.2f | %12d | %15.2f |%n", menuID[i], name[i], price[i], sold[i], total[i]);
+    }
+
+    System.out.println("==========================================================================================");
     }
     
     public static void RecordSales(int[] menuID, String[] name, double[] price, int[] sold, double[] total, int size, Scanner input){
@@ -120,7 +132,7 @@ public class Mahallah_Cafe_Sales {
         int i;
         
         if(isFull()){
-            System.out.println("Transaction list is full.\n");
+            System.out.println("\nTransaction list is full.\n");
             return;
         }
         
@@ -137,7 +149,7 @@ public class Mahallah_Cafe_Sales {
         
         //Check if item exists in menu
         if(targetIndex == -1){
-            System.out.println("Sorry! Item ID not found in Menu.\n");
+            System.out.println("\nSorry! Item ID not found in Menu.\n");
             return;
         }
         
@@ -151,7 +163,7 @@ public class Mahallah_Cafe_Sales {
             quantity = input.nextInt();
             
             if(quantity <= 0){
-                System.out.println("Invalid input. Please try again.");
+                System.out.println("\nInvalid input! Please try again.");
             }
         }while(quantity <= 0);
         
@@ -165,8 +177,10 @@ public class Mahallah_Cafe_Sales {
         //Save the transaction
         addTransaction(menuID[targetIndex], name[targetIndex], price[targetIndex], quantity, salesAmount);
         
+        System.out.println("\n----------------------------------");
         System.out.println("Sales recorded successfully!");
-        System.out.printf("Total Amount: RM %.2f%n%n", salesAmount);
+        System.out.printf("Total Amount: RM %.2f%n", salesAmount);
+        System.out.println("----------------------------------\n");
     }
     
     public static void AddItem(int[] menuID,String[] name,double[] price,int[] sold,double[] total,int size,Scanner input){
@@ -185,12 +199,12 @@ public class Mahallah_Cafe_Sales {
             if (size>0){
                 for(i=0;i<size;i++){
                     if(menuID[i]==newID){
-                        System.out.print("ID has been taken. Try another ID\n");
+                        System.out.print("\nID has been taken! Try another ID\n");
                         break;
                     }
                     
                     if(newID <= 0){
-                        System.out.print("Invalid ID! ID cannot be a negative number or zero\n");
+                        System.out.print("\nInvalid ID! ID cannot be a negative number or zero\n");
                         break;
                         
                     }
@@ -202,7 +216,7 @@ public class Mahallah_Cafe_Sales {
             else
                 check=true;
             }catch (InputMismatchException e){
-                    System.out.println("Invalid input! Please enter a number.\n");
+                    System.out.println("\nInvalid input! Please enter a number.\n");
                     input.nextLine(); //discard the bad input
                     }
         }
@@ -218,7 +232,7 @@ public class Mahallah_Cafe_Sales {
         sold[size]=0;
         total[size]=0;
         
-        System.out.println("Adding success\n");
+        System.out.println("\nAdding success.\n");
         
     }
     
@@ -240,7 +254,7 @@ public class Mahallah_Cafe_Sales {
                     break;
                 }
                 if(i==j){
-                    System.out.println("Id not found. Try another one.");
+                    System.out.println("\nID not found! Try another one.");
                 }
             }
         } 
@@ -248,7 +262,7 @@ public class Mahallah_Cafe_Sales {
             System.out.print("Enter new price: ");
             newPrice = input.nextDouble();
             if (newPrice<0)
-                System.out.println("Invalid input. Please try again");
+                System.out.println("\nInvalid input! Please try again");
             else
                 price[targetIndex]=newPrice;
         }while(newPrice<0);
@@ -273,7 +287,7 @@ public class Mahallah_Cafe_Sales {
         
         //Check if item exists
         if(targetIndex == -1){
-            System.out.println("Sorry! Item ID not found in Menu.\n");
+            System.out.println("\nSorry! Item ID not found in Menu.\n");
             return size;
         }
         
@@ -295,7 +309,7 @@ public class Mahallah_Cafe_Sales {
         
         size--;
         
-        System.out.println("Item deleted successfully!\n");
+        System.out.println("\nItem deleted successfully!\n");
         
         return size;
     }
@@ -381,7 +395,7 @@ public class Mahallah_Cafe_Sales {
                         SortMenu(menuID, name, price, sold, total, updated, size); //Ascending Order in Menu ID
                     }
                     else{
-                        System.out.println("Menu is full.");
+                        System.out.println("\nMenu is full.");
                     }
                     break;
                 case 4: UpdatePrice(menuID, price, size, input); break;
@@ -389,11 +403,11 @@ public class Mahallah_Cafe_Sales {
                 case 6: ShowTransactions(); break;
                 case 7: SummaryReport(name, sold, total, size, openingQty, openingRevenue); break;
                 case 8: break;
-                default : System.out.println("Invalid input"); break;
+                default : System.out.println("\nInvalid input!"); break;
             }
             
             }catch (InputMismatchException e){
-                System.out.println("Invalid input! Please enter a number.\n");
+                System.out.println("\nInvalid input! Please enter a number.\n");
                 input.nextLine(); //discard the bad input
             }
         }while(choose != 8);
