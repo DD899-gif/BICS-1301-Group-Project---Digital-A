@@ -76,7 +76,7 @@ public class Mahallah_Cafe_Sales {
         }
         
         if(size > 0 && sold[topQty] > 0){
-            System.out.println("Best seller (quantity) : " + name[topQty] + " (" + sold[topQty] + " sold)");
+            System.out.println("Best-selling (quantity) : " + name[topQty] + " (" + sold[topQty] + " sold)");
             System.out.printf("Top earner (revenue)   : %s (RM %.2f)%n", name[topRevenue], total[topRevenue]);
         }
         
@@ -90,8 +90,8 @@ public class Mahallah_Cafe_Sales {
                 bottomRevenue = i;
         }
         
-        if(size > 0 && sold[bottomQty] > 0){
-            System.out.println("Worst seller (quantity): " + name[bottomQty] + " (" + sold[bottomQty] + " sold)");
+        if(size > 0){
+            System.out.println("Worst-selling (quantity): " + name[bottomQty] + " (" + sold[bottomQty] + " sold)");
             System.out.printf("Bottom earner (revenue): %s (RM %.2f)%n", name[bottomRevenue], total[bottomRevenue]);
         }
         System.out.println("====================================\n");
@@ -225,8 +225,16 @@ public class Mahallah_Cafe_Sales {
         input.nextLine();
         newName = input.nextLine();
         name[size]=newName;
-        System.out.print("Enter Item Price: ");
-        newPrice = input.nextDouble();
+        
+        do{
+           System.out.print("Enter Item Price: ");
+           newPrice = input.nextDouble();
+        
+           if(newPrice <= 0){
+               System.out.println("\nInvalid price! Price must be greater than RM 0.00.\n");
+           }
+        }while(newPrice <= 0);
+        
         price[size]=newPrice;
         
         sold[size]=0;
