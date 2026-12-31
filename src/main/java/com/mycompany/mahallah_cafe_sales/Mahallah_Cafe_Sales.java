@@ -131,7 +131,7 @@ public class Mahallah_Cafe_Sales {
         double salesAmount;
         int i;
         
-        if(isFull()){
+        if(isFull()){ // Check whether the transaction list is full
             System.out.println("\nTransaction list is full.\n");
             return;
         }
@@ -139,7 +139,7 @@ public class Mahallah_Cafe_Sales {
         System.out.print("Enter Item ID: ");
         targetId = input.nextInt();
         
-        //Search for the item in menu
+        //Search for the selected item using its ID
         for(i = 0; i < size; i++){
             if(menuID[i] == targetId){
                 targetIndex = i;
@@ -147,7 +147,7 @@ public class Mahallah_Cafe_Sales {
             }
         }
         
-        //Check if item exists in menu
+        //Check whether the item exists in the menu
         if(targetIndex == -1){
             System.out.println("\nSorry! Item ID not found in Menu.\n");
             return;
@@ -157,7 +157,7 @@ public class Mahallah_Cafe_Sales {
         System.out.println("Item Name: " + name[targetIndex]);
         System.out.printf("Price: RM %.2f%n", price[targetIndex]);
         
-        //Ask for quantity
+        //Validate the sales quantity
         do{
             System.out.print("Enter Quantity: ");
             quantity = input.nextInt();
@@ -167,14 +167,14 @@ public class Mahallah_Cafe_Sales {
             }
         }while(quantity <= 0);
         
-        //Calculate sales
+        //Calculate the total sales amount
         salesAmount = price[targetIndex] * quantity;
         
-        //Update sales records
+        //Update the item's sales records
         sold[targetIndex] += quantity;
         total[targetIndex] += salesAmount;
         
-        //Save the transaction
+        //Save the transaction details
         addTransaction(menuID[targetIndex], name[targetIndex], price[targetIndex], quantity, salesAmount);
         
         System.out.println("\n----------------------------------");
@@ -285,7 +285,7 @@ public class Mahallah_Cafe_Sales {
         System.out.print("Enter Item ID to delete from Menu: ");
         targetId = input.nextInt();
         
-        //Find the item
+        //Search for the item to be deleted
         for(i = 0; i < size; i++){
             if(menuID[i] == targetId){
                 targetIndex = i;
@@ -299,7 +299,7 @@ public class Mahallah_Cafe_Sales {
             return size;
         }
         
-        //Shift all elements to the left
+        //Shift remaining menu items to the left
         for(i = targetIndex; i < size - 1; i++){
             menuID[i] = menuID[i + 1];
             name[i] = name[i + 1];
@@ -308,7 +308,7 @@ public class Mahallah_Cafe_Sales {
             total[i] = total[i + 1];
         }
         
-        //Clear last element in array
+        //Clear the last array element after deletion
         menuID[size - 1] = 0;
         name[size - 1] = null;
         price[size - 1] = 0;
