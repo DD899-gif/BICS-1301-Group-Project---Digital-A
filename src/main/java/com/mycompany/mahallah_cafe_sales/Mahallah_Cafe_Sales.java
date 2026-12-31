@@ -163,7 +163,7 @@ public class Mahallah_Cafe_Sales {
             quantity = input.nextInt();
             
             if(quantity <= 0){
-                System.out.println("\nInvalid input! Please try again.");
+                System.out.println("\nInvalid input! Only the quantity that has been sold.\n");
             }
         }while(quantity <= 0);
         
@@ -199,12 +199,12 @@ public class Mahallah_Cafe_Sales {
             if (size>0){
                 for(i=0;i<size;i++){
                     if(menuID[i]==newID){
-                        System.out.print("\nID has been taken! Try another ID\n");
+                        System.out.print("\nID has been taken! Try another ID.\n");
                         break;
                     }
                     
                     if(newID <= 0){
-                        System.out.print("\nInvalid ID! ID cannot be a negative number or zero\n");
+                        System.out.println("\nInvalid ID! ID cannot be a negative number or zero.\n");
                         break;
                         
                     }
@@ -254,7 +254,7 @@ public class Mahallah_Cafe_Sales {
                     break;
                 }
                 if(i==j){
-                    System.out.println("\nID not found! Try another one.");
+                    System.out.println("\nID not found! Try another one.\n");
                 }
             }
         } 
@@ -262,7 +262,7 @@ public class Mahallah_Cafe_Sales {
             System.out.print("Enter new price: ");
             newPrice = input.nextDouble();
             if (newPrice<0)
-                System.out.println("\nInvalid input! Please try again");
+                System.out.println("\nInvalid input! Please try again.\n");
             else
                 price[targetIndex]=newPrice;
         }while(newPrice<0);
@@ -381,7 +381,7 @@ public class Mahallah_Cafe_Sales {
             System.out.println();
         
             try{
-            System.out.print("Choose: ");
+            System.out.print("Select: ");
             choose = input.nextInt();
         
             switch (choose){
@@ -395,7 +395,7 @@ public class Mahallah_Cafe_Sales {
                         SortMenu(menuID, name, price, sold, total, updated, size); //Ascending Order in Menu ID
                     }
                     else{
-                        System.out.println("\nMenu is full.");
+                        System.out.println("\nMenu is full.\n");
                     }
                     break;
                 case 4: UpdatePrice(menuID, price, size, input); break;
@@ -403,7 +403,7 @@ public class Mahallah_Cafe_Sales {
                 case 6: ShowTransactions(); break;
                 case 7: SummaryReport(name, sold, total, size, openingQty, openingRevenue); break;
                 case 8: break;
-                default : System.out.println("\nInvalid input!"); break;
+                default : System.out.println("\nInvalid input!\n"); break;
             }
             
             }catch (InputMismatchException e){
