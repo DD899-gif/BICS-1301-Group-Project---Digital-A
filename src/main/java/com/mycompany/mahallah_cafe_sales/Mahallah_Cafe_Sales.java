@@ -190,7 +190,8 @@ public class Mahallah_Cafe_Sales {
         boolean check=false;
         int j=size-1;
         int i;
-        
+
+        //check if ID has been taken or not
         while (check==false){
             
             try{
@@ -225,11 +226,11 @@ public class Mahallah_Cafe_Sales {
         input.nextLine();
         newName = input.nextLine();
         name[size]=newName;
-        
+
         do{
            System.out.print("Enter Item Price: ");
            newPrice = input.nextDouble();
-        
+          //check if the price is valid
            if(newPrice <= 0){
                System.out.println("\nInvalid price! Price must be greater than RM 0.00.\n");
            }
@@ -255,6 +256,7 @@ public class Mahallah_Cafe_Sales {
             
             System.out.print("Enter Item ID you want to update its price: ");
             targetId = input.nextInt();
+            //Search for the item to be updated
             for (i=0;i<size;i++){
                 if (menuID[i]==targetId){
                     targetIndex=i;
@@ -269,6 +271,7 @@ public class Mahallah_Cafe_Sales {
         do{
             System.out.print("Enter new price: ");
             newPrice = input.nextDouble();
+            //check if the price is valid
             if (newPrice<0)
                 System.out.println("\nInvalid input! Please try again.\n");
             else
